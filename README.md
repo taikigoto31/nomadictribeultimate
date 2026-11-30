@@ -1,158 +1,52 @@
 # Nomadic Tribe Ultimate - Website
 
-Nomadic Tribe Ultimateの公式ウェブサイトです。
+Nomadic Tribe Ultimate の公式ウェブサイトです。ページごとの HTML に共通の CSS と JavaScript を読み込む静的サイトです。GitHub Pages の独自ドメインは `CNAME` で設定しています。
 
-## ファイル構造
+## プロジェクト構成
 
-```
-nomadictribeultimate/
-├── index.html              # メインページ
-├── schedule.html            # 試合スケジュール
-├── news.html                # お知らせ一覧
-├── news-detail.html          # お知らせ詳細
-├── team.html                # 選手・スタッフ
-├── goods.html               # グッズ
-├── player.html               # 選手詳細
-├── club.html                 # クラブ概要
-├── partner.html              # パートナー
-├── youth.html                # ユース
-├── contact.html              # お問い合わせ
-├── privacy.html              # プライバシーポリシー
-├── thankyou.html             # お問い合わせ完了ページ
-├── 404.html                  # 404エラーページ
-├── CNAME                     # GitHub Pages用のドメイン設定
-│
-├── css/                      # スタイルシート
-│   ├── variables.css         # CSS変数定義（デザインシステム）
-│   ├── style.css             # メインスタイルシート
-│   └── pages/                # ページ別スタイルシート
-│       ├── club.css
-│       ├── contact.css
-│       ├── news.css
-│       ├── news-detail.css
-│       ├── partner.css
-│       ├── player.css
-│       ├── privacy.css
-│       ├── schedule.css
-│       ├── team.css
-│       └── youth.css
-│
-├── js/                       # JavaScriptファイル
-│   ├── common/               # 共通スクリプト
-│   │   ├── footer.js         # フッターの動的読み込み
-│   │   ├── head.js           # 共通head設定
-│   │   ├── header.js         # ヘッダーの動的読み込み
-│   │   └── script.js         # 共通スクリプト
-│   │
-│   ├── data/                 # データファイル
-│   │   ├── contact-config.js # お問い合わせ設定
-│   │   ├── news-data.js      # お知らせデータ
-│   │   ├── goods-data.js     # グッズデータ
-│   │   ├── player.js         # 選手データ（統合ファイル）
-│   │   ├── players-deep.js   # DEEPポジション選手データ
-│   │   ├── players-handler.js # HANDLERポジション選手データ
-│   │   ├── players-staff.js  # スタッフデータ
-│   │   └── schedule/         # 試合スケジュールデータ
-│   │       ├── schedule-data-2025.js # 試合スケジュールデータ（2025）
-│   │       └── schedule-data-2026.js # 試合スケジュールデータ（2026）
-│   │
-│   └── pages/                # ページ別スクリプト
-│       ├── contact.js        # お問い合わせページ
-│       ├── goods.js          # グッズページ
-│       ├── index-news.js      # メインページのお知らせ表示
-│       ├── index-schedule.js  # メインページの試合スケジュール表示
-│       ├── news.js            # お知らせ一覧ページ
-│       ├── news-detail.js     # お知らせ詳細ページ
-│       ├── player.js          # 選手詳細ページ
-│       ├── schedule.js        # 試合スケジュールページ
-│       └── team.js            # 選手・スタッフページ
-│
-└── images/                    # 画像ファイル
-    ├── header/                # ヘッダー用画像
-    ├── instagram/             # Instagram画像
-    ├── news/                  # お知らせ画像
-    ├── players/               # 選手画像
-    │   ├── deep/              # DEEPポジション選手
-    │   ├── handler/           # HANDLERポジション選手
-    │   └── staff/            # スタッフ
-    ├── top/                   # トップページ用画像
-    ├── NomadicTribeLogo.png   # ロゴ
-    ├── partnerlogo_1.gif      # パートナーロゴ1
-    └── partnerlogo_2.png      # パートナーロゴ2
-```
+| パス | 役割 |
+| --- | --- |
+| `index.html` | トップページ。寄付案内、最新のお知らせ、試合情報、パートナーを掲載 |
+| `news.html`、`news-detail.html`、`schedule.html` | お知らせ一覧・詳細と試合日程 |
+| `club.html`、`team.html`、`player.html`、`youth.html` | クラブ概要、選手・スタッフ一覧、選手詳細、ユース |
+| `partner.html`、`sponsorship.html`、`donation.html` | パートナー、スポンサー募集、寄付の案内 |
+| `gallery.html`、`goods.html`、`wucc.html` | フォトギャラリー、グッズ、WUCC 特設ページ |
+| `contact.html`、`thankyou.html`、`privacy.html`、`404.html` | お問い合わせ、送信完了、プライバシーポリシー、エラーページ |
+| `css/variables.css`、`css/style.css`、`css/pages/` | デザイン変数、共通スタイル、ページ固有のスタイル |
+| `js/common/`、`js/pages/`、`js/data/` | ヘッダーやフッターなどの共通処理、ページ固有の表示・操作、掲載データ |
+| `images/` | トップページ、お知らせ、選手、グッズ、ギャラリーなどの画像 |
+| `scripts/`、`.github/workflows/generate-gallery.yml` | ギャラリーデータの生成、画像の圧縮、GitHub Actions によるデータ更新 |
 
-## デザインシステム
+## ローカルで確認する
 
-### CSS変数（`css/variables.css`）
+リポジトリのルートを静的 HTTP サーバーで配信します。Python 3 が入っている場合は、ルートで `python -m http.server 8000` を実行し、ブラウザーで `http://localhost:8000/` を開きます。サイトの表示にビルドは不要です。
 
-共通のデザイン要素は`css/variables.css`で一元管理されています：
+## コンテンツを更新する
 
-- **カラーパレット**: メインカラー、アクセントカラー、背景色など
-- **シャドウシステム**: 統一された影のスタイル
-- **トランジション**: アニメーションの速度設定
-- **ボーダー半径**: 角丸の統一
-- **フォント設定**: フォントファミリー、サイズ、行間
+### お知らせ・グッズ
 
-各ページのCSSでは、これらの変数を使用することで、デザインの一貫性を保っています。
+- お知らせを追加する場合は、既存ファイルを参考に `js/data/news/news-data-{ID}.js` を追加します。トップページとお知らせ一覧・詳細は `js/data/news/news-data.js` を通じてデータを読み込みます。
+- グッズを追加する場合は、`js/data/goods/goods-data-{ID}.js` を追加します。グッズページは `js/data/goods-data.js` を通じてデータを読み込みます。
+- どちらも追加ファイルを番号順に読み込み、最初に読み込めない番号で停止するため、連番を維持してください。
 
-## 主要機能
+### 試合日程・選手情報
 
-### 動的コンテンツ
-- **お知らせ**: `js/data/news-data.js`で管理
-- **試合スケジュール**: `js/data/schedule/`配下で管理
-- **選手情報**: `js/data/players-*.js`で管理
+- 試合は `js/data/schedule/schedule-data-2026.js` などの該当年のファイルにある月別配列へ追加します。日付は `MM.DD` 形式で、会場は `venue`、スコアは `score` を使います。
+- 選手・スタッフは `js/data/player/` の `players-handler.js`、`players-deep.js`、`players-staff.js` の該当ファイルを編集します。選手一覧と詳細ページは `js/data/player/player.js` で統合したデータを使います。
 
-### お問い合わせフォーム
-- EmailJSを使用
-- 設定は`js/data/contact-config.js`で管理
+### フォトギャラリー
 
-## 開発・更新方法
+1. `js/data/gallery/gallery-config.json` に大会名と画像フォルダを登録します。
+2. 写真を `images/gallery/{folder}/` に追加します。
+3. ローカルでは Node.js で `node scripts/generate-gallery.js` を実行すると、`js/data/gallery/gallery-data.js` が生成されます。
 
-### お知らせの追加
-`js/data/news-data.js`に新しいオブジェクトを追加してください。
+画像や設定ファイルの変更をプッシュすると、GitHub Actions が生成を実行し、生成結果に差分があればコミットしてプッシュします。
 
-```javascript
-{
-    id: 4,
-    date: "2025.01.01",
-    category: "お知らせ",
-    title: "タイトル",
-    image: "images/news/news_4.jpg",
-    link: "",
-    content: "コンテンツ"
-}
-```
+### お問い合わせ・デザイン
 
-### 試合スケジュールの追加
-`js/data/schedule/`配下の該当年ファイル（例: `schedule-data-2025.js`）に新しい試合情報を追加してください。
-
-```javascript
-scheduleData[2025][1].push({
-    date: "2025.01.15",
-    opponent: "対戦相手",
-    location: "会場",
-    result: "結果",
-    youtubeUrl: "https://youtube.com/..."
-});
-```
-
-### 選手情報の追加
-- HANDLER: `js/data/players-handler.js`
-- DEEP: `js/data/players-deep.js`
-- STAFF: `js/data/players-staff.js`
-
-各ファイルに新しい選手オブジェクトを追加してください。
-
-### デザインの変更
-色やフォントなどのデザイン要素を変更する場合は、`css/variables.css`を編集してください。これにより、サイト全体のデザインを一括で変更できます。
-
-## ブラウザ対応
-
-- Chrome（最新版）
-- Firefox（最新版）
-- Safari（最新版）
-- Edge（最新版）
+- お問い合わせフォームは EmailJS を使用します。設定は `js/data/contact-config.js`、送信処理は `js/pages/contact.js` にあります。
+- サイト共通の色やフォントは `css/variables.css`、共通のレイアウトは `css/style.css`、ページ固有の見た目は `css/pages/` を編集します。
 
 ## ライセンス
 
-このプロジェクトはNomadic Tribe Ultimateの所有物です。
+このプロジェクトは Nomadic Tribe Ultimate の所有物です。
