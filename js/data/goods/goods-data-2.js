@@ -4,6 +4,7 @@
 
 const goodsDataItem2 = {
     id: "2",
+    visible: false,
     name: "キャップ",
     price: "3,000円（税込）",
     description: [

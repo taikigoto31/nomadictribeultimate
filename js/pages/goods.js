@@ -65,6 +65,7 @@ document.addEventListener("DOMContentLoaded", function() {
     function renderGoodsList(goods, container) {
         container.innerHTML = "";
         goods.forEach(item => {
+            if (item.visible === false) return;
             const soldOut = isSoldOut(item);
             const card = document.createElement("button");
             card.type = "button";

@@ -50,9 +50,10 @@
 
 
 /* ページ内ナビゲーション (★修正★) */
-.team-nav {
+.team-nav.wrapper {
+    padding-block: 26px 0;
     background-color: var(--light-bg);
-    color: var(--white);
+    color: var(--dark-text);
     position: static; /* stickyを削除して通常の位置に */
     z-index: 90;
     border-top: none;
@@ -90,14 +91,22 @@
 }
 
 .team-nav-list {
-    display: flex;
-    justify-content: center;
-    gap: 30px;
-    padding: 15px 20px; /* .wrapperのpaddingを上書き */
-    margin: 0 auto;
+    display: grid;
+    grid-auto-flow: column; grid-auto-columns: 1fr;
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 3px 10px #00000008;
+    margin: 0;
+    padding: 10px 0;
+    list-style: none;
+    text-align: center;
 }
-
+.team-nav-list li:not([hidden]) ~ li:not([hidden]) { border-left: 1px solid var(--border-color); }
 .team-nav-list a {
+    display: block;
+    padding: 6px 0;
+    text-decoration: none;
     /* color: var(--white); */ /* <-- 白文字から変更 */
     color: var(--dark-text); /* <-- 濃いテキスト色に変更 */
     font-family: 'Montserrat', sans-serif;
@@ -352,13 +361,7 @@
         aspect-ratio: 16 / 9;
     }
     
-    .team-nav-list {
-        gap: 15px;
-        justify-content: space-around;
-    }
-    .team-nav-list a {
-        font-size: 1rem;
-    }
+    .team-nav-list a { font-size: .75rem; letter-spacing: 1px; }
 
     /* ★追加★ モバイルではカテゴリの左右パディングを減らす */
     .team-category {
@@ -415,4 +418,96 @@
     .under-construction-content p {
         font-size: 1rem !important;
     }
+}
+/* 年度切り替え */
+.team-nav [hidden], .team-page[hidden], #season-pending[hidden] { display: none; }
+.roster-toolbar {
+    position: relative;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 0 0 18px;
+}
+.roster-toolbar .team-sort-tabs { padding: 0; }
+.season-picker { text-align: right; margin-left: auto; }
+.season-picker summary {
+    cursor: pointer;
+    list-style: none;
+    font-size: .88rem;
+}
+.season-picker summary::-webkit-details-marker { display: none; }
+.season-picker summary::after {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin: 0 4px 3px 10px;
+    border: solid var(--accent-color);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.season-picker[open] summary::after { transform: rotate(225deg); margin-bottom: -2px; }
+.season-picker strong {
+    display: block;
+    font: 600 clamp(1.45rem, 3vw, 2rem)/1.3 Montserrat, sans-serif;
+}
+.season-picker span { color: var(--accent-color); }
+.season-panel {
+    position: absolute;
+    inset: 100% 0 auto;
+    z-index: 10;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 6px 24px #0002;
+    text-align: left;
+}
+#season-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+}
+#season-options a {
+    display: grid;
+    place-content: center;
+    text-align: center;
+    min-height: 72px;
+    border-radius: 6px;
+    background: var(--light-bg);
+    color: var(--dark-text);
+    font: 600 clamp(1rem, 5vw, 1.5rem) Montserrat, sans-serif;
+    text-decoration: none;
+}
+#season-options a:is([aria-current], :hover) { background: var(--accent-color); color: white; }
+.season-panel button {
+    display: block;
+    margin-left: auto;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+#season-pending { padding: 80px 12px; text-align: center; }
+#season-pending h2 { margin-bottom: 12px; }
+@media (max-width: 900px) {
+    .roster-toolbar { flex-direction: column; }
+    .season-picker { margin: 0; text-align: center; }
+    .roster-toolbar .team-sort-tabs { width: 100%; flex-wrap: wrap; justify-content: center; gap: 6px; }
+}
+
+.team-page.wrapper { padding-top: 20px; }
+.team-sort-content:empty { display: none; }
+.season-picker summary { color: #494949; font-weight: 500; }
+.season-picker strong, .season-panel { color: var(--dark-text); }
+.season-picker summary:hover, .season-panel button:hover { color: var(--accent-color); }
+.season-panel { width: min(100%, 390px); left: auto; }
+.season-panel button { color: var(--dark-text); margin-top: 8px; }
+@media (max-width: 900px) {
+    .season-panel { margin-inline: auto; left: 0; }
+    .team-nav.wrapper { padding-block: 18px 0; }
+    .team-sort-tab { padding: 8px 10px; font-size: .75rem; }
 }

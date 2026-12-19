@@ -10,8 +10,12 @@ document.addEventListener("DOMContentLoaded", function() {
     const INSTAGRAM_QUESTION_KEY = typeof CONSTANTS !== 'undefined' ? CONSTANTS.INSTAGRAM_QUESTION_KEY : "インスタグラムアカウント";
     const EMPTY_ANSWER = typeof CONSTANTS !== 'undefined' ? CONSTANTS.EMPTY_ANSWER : "ー";
 
+    document.querySelectorAll('#player-profile a[href="team.html"]').forEach(link => {
+        link.href = "team.html?season=" + rosterYear;
+    });
+
     // URLから選手IDを取得
-    const playerId = getPlayerIdFromURL();
+    const playerId = profileId;
     
     // 選手データの存在確認
     if (!isPlayersDataAvailable() || !playerId) {
@@ -20,7 +24,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     // 選手データを検索
-    const player = findPlayerById(playerId);
+    const player = playersData.find(matchesProfile);
     
     if (player) {
         displayPlayerInfo(player);
@@ -32,14 +36,6 @@ document.addEventListener("DOMContentLoaded", function() {
     // 関数定義
     // ============================================
 
-    /**
-     * URLから選手IDを取得
-     * @returns {string|null} 選手ID（文字列）またはnull
-     */
-    function getPlayerIdFromURL() {
-        const params = new URLSearchParams(window.location.search);
-        return params.get('id');
-    }
 
     /**
      * 選手データが利用可能か確認
@@ -49,15 +45,6 @@ document.addEventListener("DOMContentLoaded", function() {
         return isDataAvailable('playersData');
     }
 
-    /**
-     * 選手IDで選手データを検索
-     * @param {string} playerId - 選手ID（文字列）
-     * @returns {Object|null} 選手データまたはnull
-     */
-    function findPlayerById(playerId) {
-        const playerIdNum = parseInt(playerId, 10);
-        return playersData.find(p => p.id === playerIdNum);
-    }
 
     /**
      * 選手情報をページに表示
@@ -334,10 +321,10 @@ document.addEventListener("DOMContentLoaded", function() {
      */
     function addQnATableRow(qnaTable, item) {
         const row = document.createElement("tr");
-        const answerContent = formatAnswerContent(item);
+        const answerContent = formatAnswerContent({ q: item.q, a: escapeRosterText(item.a) });
         
         row.innerHTML = `
-            <th>${item.q}</th>
+            <th>${escapeRosterText(item.q)}</th>
             <td>${answerContent}</td>
         `;
         qnaTable.appendChild(row);
@@ -406,11 +393,11 @@ document.addEventListener("DOMContentLoaded", function() {
 
         profileContainer.innerHTML = `
             <div class="breadcrumb">
-                <a href="index.html">ホーム</a> &gt; <a href="team.html">選手・スタッフ</a>
+                <a href="index.html">ホーム</a> &gt; <a href="team.html?season=${rosterYear}">選手・スタッフ</a>
             </div>
             <h2>選手が見つかりません</h2>
             <p>指定されたIDの選手は存在しないか、削除された可能性があります。</p>
-            <a href="team.html" class="back-to-list-btn">
+            <a href="team.html?season=${rosterYear}" class="back-to-list-btn">
                 <i class="fas fa-arrow-left"></i> 選手一覧へ戻る
             </a>
         `;

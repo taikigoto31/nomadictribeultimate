@@ -17,6 +17,39 @@ document.addEventListener("DOMContentLoaded", function() {
         return;
     }
 
+    const picker = document.querySelector(".season-picker");
+    const options = document.getElementById("season-options");
+    document.getElementById("season-year").textContent = rosterYear;
+    Object.keys(rosterSeasons).reverse().forEach(year => {
+        const link = document.createElement("a");
+        link.href = "?season=" + year;
+        link.textContent = year;
+        if (year === rosterYear) link.setAttribute("aria-current", "page");
+        options.append(link);
+    });
+
+    function closePicker() {
+        picker.open = false;
+        picker.querySelector("summary").focus();
+    }
+    picker.querySelector("button").addEventListener("click", closePicker);
+    document.addEventListener("keydown", event => {
+        if (picker.open && event.key === "Escape") closePicker();
+    });
+    document.addEventListener("click", event => {
+        if (!picker.contains(event.target)) picker.open = false;
+    });
+
+    if (rosterSeasons[rosterYear] === null) {
+        document.querySelector(".team-sort-tabs").hidden = true;
+        positionNav.hidden = true;
+        document.querySelector(".team-page").hidden = true;
+        const pending = document.getElementById("season-pending");
+        pending.querySelector("h2").textContent = rosterYear + "年シーズン";
+        pending.hidden = false;
+        return;
+    }
+
     const groupedPlayers = groupPlayersByPosition(playersData);
     const MBTI_GROUP = {
         INTJ: { order: 0,  ja: "建築家" },
@@ -105,7 +138,10 @@ document.addEventListener("DOMContentLoaded", function() {
 
     function togglePositionSections(show) {
         positionSections.forEach(section => {
-            section.style.display = show ? "" : "none";
+            const hasPlayers = groupedPlayers[section.id.toUpperCase()]?.length > 0;
+            section.style.display = show && hasPlayers ? "" : "none";
+            const link = positionNav?.querySelector('a[href="#' + section.id + '"]');
+            if (link) link.parentElement.hidden = !hasPlayers;
         });
         if (positionNav) {
             positionNav.style.display = show ? "" : "none";
@@ -136,7 +172,7 @@ document.addEventListener("DOMContentLoaded", function() {
     function renderGroupedList(container, groups, label) {
         const groupHtml = groups.map(group => {
             const title = group.title
-                ? (label ? `${label} ${group.title}` : `${group.title}`)
+                ? (label ? `${label} ${escapeRosterText(group.title)}` : `${escapeRosterText(group.title)}`)
                 : (label ? `${label} 未設定` : "未設定");
             const cards = group.items.map(player => createPlayerCard(player)).join("");
             return `
@@ -183,8 +219,8 @@ document.addEventListener("DOMContentLoaded", function() {
             const mbtiInfo = MBTI_GROUP[group.title];
             const jaName = mbtiInfo ? mbtiInfo.ja : "";
             const titleHtml = jaName
-                ? `${group.title} <span class="mbti-ja-name">${jaName}</span>`
-                : group.title;
+                ? `${escapeRosterText(group.title)} <span class="mbti-ja-name">${jaName}</span>`
+                : escapeRosterText(group.title);
             const cards = group.items.map(player => createPlayerCard(player)).join("");
             return `
                 <div class="team-sort-group">
@@ -201,19 +237,19 @@ document.addEventListener("DOMContentLoaded", function() {
         const birthdayClass = isBirthday ? " is-birthday" : "";
         const birthdayBadge = isBirthday ? '<span class="birthday-badge">HAPPY BIRTHDAY</span>' : "";
         return `
-            <a href="player.html?id=${player.id}" class="player-card-link${birthdayClass}">
+            <a href="player.html?id=${player.id}&amp;season=${rosterYear}" class="player-card-link${birthdayClass}">
                 <div class="player-card">
                     <div class="player-image">
                         <img src="${player.playerImage}"
-                             alt="${player.name}"
+                             alt="${escapeRosterText(player.name)}"
                              loading="lazy"
                              onerror="handlePlayerImageError(this);">
                     </div>
                     <div class="player-info">
                         ${birthdayBadge}
                         <span class="player-number">${player.number ? "#" + player.number : ""}</span>
-                        <span class="player-position">${player.role || ""}</span>
-                        <span class="player-name">${player.name}</span>
+                        <span class="player-position">${escapeRosterText(player.role || "")}</span>
+                        <span class="player-name">${escapeRosterText(player.name)}</span>
                     </div>
                 </div>
             </a>
@@ -365,8 +401,8 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     function compareId(a, b) {
-        const aId = parseNullableNumber(a.id);
-        const bId = parseNullableNumber(b.id);
+        const aId = parseNullableNumber(a.legacyId);
+        const bId = parseNullableNumber(b.legacyId);
         return compareNullableNumber(aId, bId);
     }
 

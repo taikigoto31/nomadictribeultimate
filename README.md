@@ -14,7 +14,7 @@ Nomadic Tribe Ultimate の公式ウェブサイトです。ページごとの HT
 | `contact.html`、`thankyou.html`、`privacy.html`、`404.html` | お問い合わせ、送信完了、プライバシーポリシー、エラーページ |
 | `css/variables.css`、`css/style.css`、`css/pages/` | デザイン変数、共通スタイル、ページ固有のスタイル |
 | `js/common/`、`js/pages/`、`js/data/` | ヘッダーやフッターなどの共通処理、ページ固有の表示・操作、掲載データ |
-| `images/` | トップページ、お知らせ、選手、グッズ、ギャラリーなどの画像 |
+| `images/` | トップページ、お知らせ、グッズ、ギャラリーなどの画像 |
 | `scripts/`、`.github/workflows/generate-gallery.yml` | ギャラリーデータの生成、画像の圧縮、GitHub Actions によるデータ更新 |
 
 ## ローカルで確認する
@@ -25,14 +25,14 @@ Nomadic Tribe Ultimate の公式ウェブサイトです。ページごとの HT
 
 ### お知らせ・グッズ
 
-- お知らせを追加する場合は、既存ファイルを参考に `js/data/news/news-data-{ID}.js` を追加します。トップページとお知らせ一覧・詳細は `js/data/news/news-data.js` を通じてデータを読み込みます。
+- お知らせは [テキスト原稿の更新手順](content/news/README.txt) を参照してください。原稿と画像は年度別に管理します。
 - グッズを追加する場合は、`js/data/goods/goods-data-{ID}.js` を追加します。グッズページは `js/data/goods-data.js` を通じてデータを読み込みます。
-- どちらも追加ファイルを番号順に読み込み、最初に読み込めない番号で停止するため、連番を維持してください。
+- グッズは追加ファイルを番号順に読み込み、最初に読み込めない番号で停止するため、連番を維持してください。
 
 ### 試合日程・選手情報
 
 - 試合は `js/data/schedule/schedule-data-2026.js` などの該当年のファイルにある月別配列へ追加します。日付は `MM.DD` 形式で、会場は `venue`、スコアは `score` を使います。
-- 選手・スタッフは `js/data/player/` の `players-handler.js`、`players-deep.js`、`players-staff.js` の該当ファイルを編集します。選手一覧と詳細ページは `js/data/player/player.js` で統合したデータを使います。
+- 選手・スタッフの編集は [名簿の更新手順](players/README.md) を参照してください。各人の `profile.yml` と年度別の写真を編集し、公開年度は `players/_settings.yml` で管理します。
 
 ### フォトギャラリー
 

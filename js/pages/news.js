@@ -3,23 +3,14 @@
 // ============================================
 
 document.addEventListener("DOMContentLoaded", function() {
-    const ready = typeof window !== 'undefined' ? window.newsDataReady : null;
-    const start = () => {
-        // データが存在するか確認
-        if (!isDataAvailable('newsData')) {
-            console.error("お知らせデータが見つかりません");
-            return;
-        }
-
-        // フィルターを初期化して表示
-        initializeNewsFilter();
-    };
-
-    if (ready && typeof ready.then === 'function') {
-        ready.then(start);
-    } else {
-        start();
+    // データが存在するか確認
+    if (!isDataAvailable('newsData')) {
+        console.error("お知らせデータが見つかりません");
+        return;
     }
+
+    // フィルターを初期化して表示
+    initializeNewsFilter();
 
     function initializeNewsFilter() {
         const newsList = document.getElementById('news-list');
@@ -29,22 +20,19 @@ document.addEventListener("DOMContentLoaded", function() {
             return;
         }
 
-        // ID順でソート（降順：大きいIDが先、新しいお知らせが上）
-        const sortedNews = sortNewsById(newsData);
-
         // カテゴリー候補を作成
-        const categories = getUniqueCategories(sortedNews);
+        const categories = getUniqueCategories(newsData);
         renderCategoryOptions(filterSelect, categories);
 
         // 初期表示（すべて）
-        renderNewsList(sortedNews, newsList);
+        renderNewsList(newsData, newsList);
 
         // カテゴリー変更で再描画
         filterSelect.addEventListener('change', () => {
             const selected = filterSelect.value;
             const filtered = selected === 'all'
-                ? sortedNews
-                : sortedNews.filter(item => item.category === selected);
+                ? newsData
+                : newsData.filter(item => item.category === selected);
             renderNewsList(filtered, newsList);
         });
     }

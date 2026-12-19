@@ -164,6 +164,8 @@
     margin: 30px 0;
 }
 
+.news-photo-single { margin-bottom: 30px; }
+
 /* 記事内フォトグリッド */
 .news-photo-grid {
     display: flex;
