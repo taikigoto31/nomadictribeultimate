@@ -25,6 +25,11 @@ function isDataAvailable(dataName) {
     return typeof window !== 'undefined' && typeof window[dataName] !== 'undefined';
 }
 
+function escapeNewsText(value) {
+    return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+}
+
 /**
  * ニュースアイテムのHTML要素を作成
  * @param {Object} news - お知らせデータ
@@ -53,8 +58,8 @@ function createNewsItemElement(news, options = {}) {
     }
     
     // タイトルとカテゴリを取得
-    const title = news.title || '';
-    const category = news.category || '';
+    const title = escapeNewsText(news.title || '');
+    const category = escapeNewsText(news.category || '');
     
     // リンクで囲む
     const categoryHTML = showCategory && category 
@@ -171,15 +176,6 @@ function compareDates(date1, date2) {
         return month1 - month2;
     }
     return day1 - day2;
-}
-
-/**
- * ニュースデータをソート（ID降順）
- * @param {Array} newsArray - お知らせデータの配列
- * @returns {Array} ソートされた配列
- */
-function sortNewsById(newsArray) {
-    return [...newsArray].sort((a, b) => b.id - a.id);
 }
 
 /**

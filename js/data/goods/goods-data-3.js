@@ -4,6 +4,7 @@
 
 const goodsDataItem3 = {
     id: "3",
+    visible: false,
     name: "ネックチューブ",
     price: "2,000円（税込）",
     description: [

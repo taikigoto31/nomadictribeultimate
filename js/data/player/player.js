@@ -1,37 +1,28 @@
-// 選手データの統合ファイル
-// ポジションごとに分かれたファイルを読み込んで統合します
-// 各ポジションのデータは以下のファイルで管理されています：
-// - js/data/players-handler.js (HANDLER)
-// - js/data/players-deep.js (DEEP)
-// - js/data/players-staff.js (STAFF)
-
-// 統合された選手データ（既存のコードとの互換性のため）
-// 注意: このファイルを読み込む前に、上記3つのファイルを読み込む必要があります
-// HandlerとDeepのIDは背番号（number）に合わせています
-// StaffのIDは1-3のままです
-
-const playersData = [];
-
-// HANDLER: IDは背番号（number）に合わせている
-if (typeof handlerPlayers !== 'undefined') {
-    playersData.push(...handlerPlayers);
+// URL指定 → 日本時間の今年（作成中を含む） → 公開済みの最新年度の順で表示
+const currentSeason = new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    timeZone: "Asia/Tokyo"
+}).format(new Date());
+const rosterParams = new URLSearchParams(window.location.search);
+const requestedSeason = rosterParams.get("season");
+const profileId = rosterParams.get("id");
+function matchesProfile(player) {
+    return player.id === profileId || (player.legacyId && player.legacyId === profileId);
 }
 
-// DEEP: IDは背番号（number）に合わせている
-if (typeof deepPlayers !== 'undefined') {
-    playersData.push(...deepPlayers);
+const seasonYears = Object.keys(rosterSeasons);
+let rosterYear = [requestedSeason, currentSeason].find(year => seasonYears.includes(year))
+    ?? seasonYears.slice().reverse().find(year => rosterSeasons[year] !== null)
+    ?? seasonYears[0];
+// 年度のない旧リンクでも、在籍していた最新の公開年度を開く。
+if (!requestedSeason && profileId && !rosterSeasons[rosterYear]?.some(matchesProfile)) {
+    rosterYear = seasonYears.slice().reverse().find(year => rosterSeasons[year]?.some(matchesProfile)) ?? rosterYear;
 }
+const playersData = rosterSeasons[rosterYear] ?? [];
 
-// STAFF: ID 1-3 → 1000-1002に調整（オフセット +999、Handler/Deepと重複しないように）
-if (typeof staffPlayers !== 'undefined') {
-    const adjustedStaffPlayers = staffPlayers.map(player => ({
-        ...player,
-        id: player.id + 999 // 1→1000, 2→1001, 3→1002
-    }));
-    playersData.push(...adjustedStaffPlayers);
-}
+window.playersData = playersData;
 
-// windowオブジェクトにも設定（isDataAvailable関数で検出可能にするため）
-if (typeof window !== 'undefined') {
-    window.playersData = playersData;
+function escapeRosterText(value) {
+    return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }

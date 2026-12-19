@@ -1,0 +1,36 @@
+name: 選手名簿の生成
+on:
+  push:
+    paths:
+      - "players/**"
+      - "scripts/generate-players.py"
+      - ".github/workflows/generate-players.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: roster-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    if: github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install PyYAML==6.0.3
+      - run: python scripts/generate-players.py
+      - name: 生成した名簿を保存
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add js/data/player/rosters.js
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: 選手名簿を更新"
+            git push
+          fi

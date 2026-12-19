@@ -3,43 +3,34 @@
 // ============================================
 
 document.addEventListener("DOMContentLoaded", function() {
-    const ready = typeof window !== 'undefined' ? window.newsDataReady : null;
-    const start = () => {
-        // データが存在するか確認
-        if (typeof newsData === 'undefined') {
-            console.error("お知らせデータが見つかりません");
-            return;
-        }
-
-        // URLパラメータからIDを取得
-        const urlParams = new URLSearchParams(window.location.search);
-        const newsId = parseInt(urlParams.get('id'), 10);
-
-        if (!newsId || isNaN(newsId)) {
-            displayError("お知らせIDが指定されていません");
-            return;
-        }
-
-        // お知らせデータを取得
-        const news = newsData.find(item => item.id === newsId);
-
-        if (!news) {
-            displayError("お知らせが見つかりません");
-            return;
-        }
-
-        // ページタイトルを更新
-        document.title = `${news.title} - NEWS - NomadicTribe`;
-
-        // お知らせ詳細を表示
-        displayNewsDetail(news);
-    };
-
-    if (ready && typeof ready.then === 'function') {
-        ready.then(start);
-    } else {
-        start();
+    // データが存在するか確認
+    if (typeof newsData === 'undefined') {
+        console.error("お知らせデータが見つかりません");
+        return;
     }
+
+    // URLパラメータからIDを取得
+    const urlParams = new URLSearchParams(window.location.search);
+    const newsId = Number(urlParams.get('id'));
+
+    if (!newsId || isNaN(newsId)) {
+        displayError("お知らせIDが指定されていません");
+        return;
+    }
+
+    // お知らせデータを取得
+    const news = newsData.find(item => item.id === newsId);
+
+    if (!news) {
+        displayError("お知らせが見つかりません");
+        return;
+    }
+
+    // ページタイトルを更新
+    document.title = `${news.title} - NEWS - NomadicTribe`;
+
+    // お知らせ詳細を表示
+    displayNewsDetail(news);
 
     /**
      * お知らせ詳細を表示
@@ -69,9 +60,9 @@ document.addEventListener("DOMContentLoaded", function() {
             <span>></span>
             <a href="news.html">お知らせ</a>
             <span>></span>
-            <span>${news.category}</span>
+            <span>${escapeNewsText(news.category)}</span>
             <span>></span>
-            <span>${news.title}</span>
+            <span>${escapeNewsText(news.title)}</span>
         `;
     }
 
@@ -84,7 +75,7 @@ document.addEventListener("DOMContentLoaded", function() {
         if (!content) return;
 
         // 本文が存在する場合は表示、ない場合はタイトルを表示
-        const bodyContent = news.content || `<p>${news.title}の詳細情報です。</p>`;
+        const bodyContent = news.content || `<p>${escapeNewsText(news.title)}の詳細情報です。</p>`;
 
         const galleryLinkHTML = news.galleryTournament
             ? `<div class="news-gallery-link">
@@ -98,9 +89,9 @@ document.addEventListener("DOMContentLoaded", function() {
             <div class="news-detail-header">
                 <div class="news-detail-meta">
                     <span class="news-detail-date">${news.date}</span>
-                    <span class="news-detail-category">${news.category}</span>
+                    <span class="news-detail-category">${escapeNewsText(news.category)}</span>
                 </div>
-                <h1 class="news-detail-title">${news.title}</h1>
+                <h1 class="news-detail-title">${escapeNewsText(news.title)}</h1>
             </div>
             <div class="news-detail-body">
                 ${bodyContent}
@@ -117,14 +108,12 @@ document.addEventListener("DOMContentLoaded", function() {
         const navigation = document.getElementById('news-navigation');
         if (!navigation) return;
 
-        // ID順でソート
-        const sortedNews = [...newsData].sort((a, b) => b.id - a.id);
-        const currentIndex = sortedNews.findIndex(item => item.id === news.id);
+        const currentIndex = newsData.findIndex(item => item.id === news.id);
 
         // 前の記事
-        const prevNews = currentIndex < sortedNews.length - 1 ? sortedNews[currentIndex + 1] : null;
+        const prevNews = currentIndex < newsData.length - 1 ? newsData[currentIndex + 1] : null;
         // 次の記事
-        const nextNews = currentIndex > 0 ? sortedNews[currentIndex - 1] : null;
+        const nextNews = currentIndex > 0 ? newsData[currentIndex - 1] : null;
 
         let navHTML = '';
 
